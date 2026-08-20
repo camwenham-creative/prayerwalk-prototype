@@ -1,6 +1,6 @@
 # PrayerWalk Prototype
 
-A lightweight mobile-first prayer-walking prototype.
+A lightweight mobile-first prayer-walking prototype. V2 adds map-first prayer coverage and richer community interactions.
 
 ## What works
 
@@ -30,3 +30,13 @@ python3 -m http.server 8080
 Then open `http://localhost:8080`.
 
 For real GPS on a phone, deploy the folder to an HTTPS host such as Vercel, Netlify or GitHub Pages.
+
+
+## V2 additions
+
+- Home screen prayer-coverage map showing the user's own saved routes
+- Privacy-safe community coverage demo map (aggregate zones, not individual routes)
+- Community prayer focus cards that can be carried into the next walk
+- Prayer focus displayed during and after a walk
+- Persistent “Prayed with you” interactions in the local prototype
+- Community summary metrics and prayer-point markers

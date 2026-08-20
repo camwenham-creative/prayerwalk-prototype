@@ -127,3 +127,37 @@ textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(49,92,6
   .app-shell { border: 1px solid var(--line); border-radius: 34px; min-height: calc(100dvh - 36px); overflow: hidden; box-shadow: 0 28px 80px rgba(45,50,43,.12); }
   .bottom-nav { bottom: 28px; }
 }
+
+
+/* V2: map-first home and community layers */
+.hidden { display: none !important; }
+.section-kicker { margin: 0 0 4px; font-size: 9px; letter-spacing: .14em; color: var(--muted); font-weight: 800; }
+.map-card { position: relative; overflow: hidden; border-radius: 24px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+#coverageMap, #communityMap { height: 260px; background: #dde2dc; }
+.map-footnote { padding: 10px 13px 11px; color: var(--muted); font-size: 11px; line-height: 1.4; background: var(--surface); border-top: 1px solid var(--line); }
+.map-empty { position: absolute; inset: 0 0 37px; z-index: 500; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); font-size: 13px; background: rgba(246,241,232,.82); backdrop-filter: blur(3px); }
+.route-key { display: inline-block; width: 18px; height: 4px; border-radius: 99px; background: var(--accent); margin-right: 6px; vertical-align: 2px; }
+.selected-focus { margin-top: 14px; padding: 10px 12px; border-radius: 14px; background: #f1ece2; color: var(--accent-dark); font-size: 12px; line-height: 1.4; }
+.selected-focus strong { display: block; font-size: 11px; margin-bottom: 2px; }
+.walk-focus, .finish-focus { margin: 8px 0 0; border-radius: 13px; background: #f2ece1; color: var(--accent-dark); padding: 9px 11px; font-size: 12px; line-height: 1.4; }
+.finish-focus { margin: -8px 0 16px; }
+.community-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 6px; }
+.community-stats > div { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 13px 8px; text-align: center; }
+.community-stats strong { display: block; font-size: 18px; letter-spacing: -.035em; }
+.community-stats span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; line-height: 1.3; }
+.focus-grid { display: grid; gap: 9px; }
+.focus-card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 15px; display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: center; }
+.focus-card.active { border-color: rgba(49,92,69,.45); background: #f8fbf8; }
+.focus-copy strong { display: block; font-size: 14px; }
+.focus-copy p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.focus-count { align-self: start; white-space: nowrap; font-size: 10px; color: var(--muted); background: #f3eee4; border-radius: 999px; padding: 6px 8px; }
+.focus-btn { grid-column: 1 / -1; border: 0; border-radius: 13px; padding: 10px 12px; background: var(--accent-soft); color: var(--accent-dark); font-weight: 750; font-size: 12px; text-align: left; }
+.focus-card.active .focus-btn { background: var(--accent); color: white; }
+.focus-badge { display: inline-block; margin-top: 9px; border-radius: 999px; background: #f3eee4; color: var(--accent-dark); padding: 5px 8px; font-size: 10px; font-weight: 750; }
+.encourage-btn:disabled { opacity: 1; background: var(--accent-soft); color: var(--accent-dark); }
+.coverage-block { margin-top: 18px; }
+.community-map-card .leaflet-popup-content { margin: 11px 13px; font-size: 12px; line-height: 1.45; }
+@media (max-width: 360px) {
+  #coverageMap, #communityMap { height: 230px; }
+  .community-stats strong { font-size: 16px; }
+}

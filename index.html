@@ -32,8 +32,24 @@
           <p class="hero-copy">Start a prayer walk and PrayerWalk will trace your route, time and distance while you pray.</p>
           <button id="startWalkBtn" class="primary-btn large" type="button">Start Prayer Walk</button>
           <button id="demoWalkBtn" class="secondary-btn" type="button">Try a simulated walk</button>
+          <div id="selectedFocusHome" class="selected-focus hidden"></div>
           <p class="microcopy">Location is only used after you start a walk.</p>
         </div>
+
+        <section class="section-block coverage-block">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">YOUR MAP</p>
+              <h2>Prayer coverage</h2>
+            </div>
+            <span id="coverageNote" class="section-note">Your saved routes</span>
+          </div>
+          <div class="map-card">
+            <div id="coverageMap" aria-label="Map of your previous prayer walks"></div>
+            <div id="coverageEmpty" class="map-empty hidden">Complete a prayer walk and your route will appear here.</div>
+            <div class="map-footnote"><span class="route-key"></span> Only you can see your exact saved routes on this device.</div>
+          </div>
+        </section>
 
         <div class="stats-grid">
           <div class="stat-card"><span id="weekWalks" class="stat-value">0</span><span class="stat-label">Walks</span></div>
@@ -57,6 +73,7 @@
             <span id="gpsStatus" class="status-pill">Preparing GPS…</span>
             <span id="walkModeLabel" class="status-muted"></span>
           </div>
+          <div id="activeFocusLabel" class="walk-focus hidden"></div>
           <div class="walk-metrics">
             <div><span id="distanceValue" class="metric-value">0.00</span><span class="metric-unit">km</span><span class="metric-label">Distance</span></div>
             <div><span id="timeValue" class="metric-value">00:00</span><span class="metric-label">Time</span></div>
@@ -78,6 +95,7 @@
             <div><strong id="finishDistance">0.00 km</strong><span>Distance</span></div>
             <div><strong id="finishDuration">0m</strong><span>Duration</span></div>
           </div>
+          <div id="finishFocus" class="finish-focus hidden"></div>
           <label for="prayerReflection">What did you pray about?</label>
           <textarea id="prayerReflection" rows="4" placeholder="For the school nearby, families on this road, someone who came to mind…"></textarea>
           <label for="standoutReflection">Did anything stand out to you?</label>
@@ -92,9 +110,50 @@
         <div class="page-heading">
           <p class="eyebrow">COMMUNITY</p>
           <h1>Prayer in motion.</h1>
-          <p>Encouragement, not competition.</p>
+          <p>See where prayer is happening without exposing anyone's exact route.</p>
         </div>
-        <div id="communityFeed" class="stack-list"></div>
+
+        <div class="community-stats">
+          <div><strong id="communityWalks">126</strong><span>Walks this week</span></div>
+          <div><strong id="communityDistance">84 km</strong><span>Prayer walked</span></div>
+          <div><strong id="communityAreas">6</strong><span>Areas covered</span></div>
+        </div>
+
+        <section class="section-block">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">DEMO AGGREGATE VIEW</p>
+              <h2>Community coverage</h2>
+            </div>
+            <span class="section-note">Exact routes hidden</span>
+          </div>
+          <div class="map-card community-map-card">
+            <div id="communityMap" aria-label="Anonymous community prayer coverage map"></div>
+            <div class="map-footnote">Darker areas suggest more prayer activity. Tap a prayer point for a suggested focus.</div>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">PRAY TOGETHER</p>
+              <h2>Community prayer focuses</h2>
+            </div>
+            <span class="section-note">Take one into your next walk</span>
+          </div>
+          <div id="focusList" class="focus-grid"></div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">REFLECTIONS</p>
+              <h2>From the community</h2>
+            </div>
+            <span class="section-note">Encouragement, not competition</span>
+          </div>
+          <div id="communityFeed" class="stack-list"></div>
+        </section>
       </section>
 
       <section id="profileView" class="view">

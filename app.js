@@ -1,5 +1,7 @@
 const STORAGE_WALKS = 'prayerwalk.walks.v1';
 const STORAGE_POSTS = 'prayerwalk.posts.v1';
+const STORAGE_FOCUS = 'prayerwalk.focus.v1';
+const STORAGE_ENCOURAGEMENTS = 'prayerwalk.encouragements.v1';
 
 const state = {
   map: null,
@@ -18,6 +20,11 @@ const state = {
   lastAccepted: null,
   mode: null,
   finishedDraft: null,
+  coverageMap: null,
+  coverageLayer: null,
+  communityMap: null,
+  communityLayer: null,
+  selectedFocus: null,
 };
 
 const demoRoute = [
@@ -31,11 +38,31 @@ const demoRoute = [
   [51.50742, -0.16570]
 ];
 
+const prayerFocuses = [
+  { id: 'families', title: 'Families & homes', prompt: 'Pray for peace, provision, strong relationships and people who feel alone.', walkers: 34 },
+  { id: 'schools', title: 'Schools & young people', prompt: 'Pray for pupils, teachers, parents and young people finding their way.', walkers: 27 },
+  { id: 'health', title: 'Health & care', prompt: 'Pray for people who are ill, carers, clinicians and those carrying unseen burdens.', walkers: 19 },
+];
+
+const communityZones = [
+  { centre: [51.5079, -0.1650], radius: 390, weight: 0.22 },
+  { centre: [51.5091, -0.1629], radius: 330, weight: 0.30 },
+  { centre: [51.5073, -0.1638], radius: 280, weight: 0.38 },
+  { centre: [51.5085, -0.1618], radius: 240, weight: 0.46 },
+];
+
+const communityPrayerPoints = [
+  { at: [51.5082, -0.1644], title: 'Families & homes', text: 'A community focus for homes, relationships, provision and people who feel isolated.' },
+  { at: [51.5090, -0.1625], title: 'Schools & young people', text: 'A community focus for pupils, teachers, parents and young people.' },
+  { at: [51.5075, -0.1628], title: 'Health & care', text: 'A community focus for health, carers, clinicians and people facing difficult news.' },
+];
+
 const $ = (id) => document.getElementById(id);
 const views = [...document.querySelectorAll('.view')];
 const navButtons = [...document.querySelectorAll('.nav-btn')];
 
 function init() {
+  state.selectedFocus = getSelectedFocus();
   bindNavigation();
   bindActions();
   renderAll();
@@ -61,9 +88,9 @@ function showView(viewId) {
   views.forEach(v => v.classList.toggle('active', v.id === viewId));
   navButtons.forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
   $('bottomNav').classList.toggle('hidden', viewId === 'walkView' || viewId === 'finishView');
-  if (viewId === 'communityView') renderCommunity();
+  if (viewId === 'communityView') { renderCommunity(); setTimeout(() => state.communityMap?.invalidateSize(), 80); }
   if (viewId === 'profileView') renderProfile();
-  if (viewId === 'homeView') renderHome();
+  if (viewId === 'homeView') { renderHome(); setTimeout(() => state.coverageMap?.invalidateSize(), 80); }
 }
 
 function ensureMap() {
@@ -87,6 +114,7 @@ async function startWalk(mode) {
   showView('walkView');
   ensureMap();
   $('walkModeLabel').textContent = mode === 'demo' ? 'Simulated prototype' : 'Live GPS';
+  renderSelectedFocus();
   updateWalkUI();
   startTimer();
 
@@ -213,6 +241,8 @@ function finishWalk() {
     durationSec: Math.max(1, Math.round(durationMs / 1000)),
     route: [...state.route],
     mode: state.mode,
+    focus: state.selectedFocus ? state.selectedFocus.id : null,
+    focusTitle: state.selectedFocus ? state.selectedFocus.title : null,
   };
   stopTracking();
   $('finishDistance').textContent = formatDistance(state.finishedDraft.distanceM);
@@ -246,7 +276,9 @@ function saveFinishedWalk(share) {
       reflection: walk.reflection || walk.standout || 'Spent some time walking and praying.',
       area: 'Local area',
       encouragements: 0,
-      userPost: true
+      userPost: true,
+      focus: walk.focus,
+      focusTitle: walk.focusTitle
     });
     localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts.slice(0, 50)));
   }
@@ -330,9 +362,9 @@ function getPosts() {
   let saved = [];
   try { saved = JSON.parse(localStorage.getItem(STORAGE_POSTS) || '[]'); } catch {}
   const samples = [
-    { id: 'sample1', createdAt: new Date(Date.now() - 38 * 60000).toISOString(), name: 'Rachel', initial: 'R', distanceM: 3210, durationSec: 2480, reflection: 'Prayed for the families, teachers and children around our local primary school.', area: 'Local school area', encouragements: 8 },
-    { id: 'sample2', createdAt: new Date(Date.now() - 4.2 * 3600000).toISOString(), name: 'James', initial: 'J', distanceM: 1880, durationSec: 1740, reflection: 'Walked through the town centre and prayed for people carrying things nobody else can see.', area: 'Town centre', encouragements: 14 },
-    { id: 'sample3', createdAt: new Date(Date.now() - 28 * 3600000).toISOString(), name: 'Anna', initial: 'A', distanceM: 4560, durationSec: 3520, reflection: 'Thankful for the quiet. Prayed for neighbours and for opportunities to serve people nearby.', area: 'Neighbourhood', encouragements: 11 }
+    { id: 'sample1', createdAt: new Date(Date.now() - 38 * 60000).toISOString(), name: 'Rachel', initial: 'R', distanceM: 3210, durationSec: 2480, reflection: 'Prayed for the families, teachers and children around our local primary school.', area: 'Local school area', encouragements: 8, focus: 'schools', focusTitle: 'Schools & young people' },
+    { id: 'sample2', createdAt: new Date(Date.now() - 4.2 * 3600000).toISOString(), name: 'James', initial: 'J', distanceM: 1880, durationSec: 1740, reflection: 'Walked through the town centre and prayed for people carrying things nobody else can see.', area: 'Town centre', encouragements: 14, focus: 'health', focusTitle: 'Health & care' },
+    { id: 'sample3', createdAt: new Date(Date.now() - 28 * 3600000).toISOString(), name: 'Anna', initial: 'A', distanceM: 4560, durationSec: 3520, reflection: 'Thankful for the quiet. Prayed for neighbours and for opportunities to serve people nearby.', area: 'Neighbourhood', encouragements: 11, focus: 'families', focusTitle: 'Families & homes' }
   ];
   return [...saved, ...samples].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 }
@@ -353,6 +385,8 @@ function renderHome() {
   $('weekDistance').textContent = formatDistance(weekDistanceM);
   $('weekTime').textContent = formatDurationWords(weekSec);
   renderWalkList($('recentWalks'), walks.slice(0, 4));
+  renderSelectedFocus();
+  renderCoverageMap(walks);
 }
 
 function renderProfile() {
@@ -385,22 +419,162 @@ function renderWalkList(container, walks) {
 
 function renderCommunity() {
   const posts = getPosts();
-  $('communityFeed').innerHTML = posts.map(p => `<article class="feed-card">
-    <div class="feed-top">
-      <div class="feed-person">
-        <div class="feed-avatar">${escapeHtml(p.initial || p.name?.[0] || '?')}</div>
-        <div><strong>${escapeHtml(p.name)}</strong><div class="feed-meta">${escapeHtml(p.area || 'Local area')} · ${relativeDate(p.createdAt)}</div></div>
+  const encouragements = getEncouragements();
+  const userShared = posts.filter(p => p.userPost).length;
+  $('communityWalks').textContent = 126 + userShared;
+  $('communityDistance').textContent = `${84 + Math.round(posts.filter(p => p.userPost).reduce((s,p) => s + (p.distanceM || 0), 0) / 1000)} km`;
+  $('communityAreas').textContent = 6;
+
+  renderCommunityMap();
+  renderFocuses();
+
+  $('communityFeed').innerHTML = posts.map(p => {
+    const prayed = Boolean(encouragements[p.id]);
+    const count = (p.encouragements || 0) + (prayed ? 1 : 0);
+    const focusBadge = p.focusTitle ? `<span class="focus-badge">${escapeHtml(p.focusTitle)}</span>` : '';
+    return `<article class="feed-card">
+      <div class="feed-top">
+        <div class="feed-person">
+          <div class="feed-avatar">${escapeHtml(p.initial || p.name?.[0] || '?')}</div>
+          <div><strong>${escapeHtml(p.name)}</strong><div class="feed-meta">${escapeHtml(p.area || 'Local area')} · ${relativeDate(p.createdAt)}</div></div>
+        </div>
+        <div class="feed-meta">${formatDistance(p.distanceM)} · ${formatDurationWords(p.durationSec)}</div>
       </div>
-      <div class="feed-meta">${formatDistance(p.distanceM)} · ${formatDurationWords(p.durationSec)}</div>
-    </div>
-    <p class="feed-reflection">“${escapeHtml(p.reflection || '')}”</p>
-    <button class="encourage-btn" type="button" data-encourage="${escapeHtml(p.id)}">🙏 Prayed with you${p.encouragements ? ` · ${p.encouragements}` : ''}</button>
-  </article>`).join('');
+      ${focusBadge}
+      <p class="feed-reflection">“${escapeHtml(p.reflection || '')}”</p>
+      <button class="encourage-btn" type="button" data-encourage="${escapeHtml(p.id)}" ${prayed ? 'disabled' : ''}>${prayed ? '✓' : '🙏'} Prayed with you${count ? ` · ${count}` : ''}</button>
+    </article>`;
+  }).join('');
+
   document.querySelectorAll('[data-encourage]').forEach(btn => btn.addEventListener('click', () => {
-    btn.textContent = '✓ Prayed with you';
-    btn.disabled = true;
-    toast('Encouragement added in the prototype.');
+    const id = btn.dataset.encourage;
+    const current = getEncouragements();
+    current[id] = true;
+    localStorage.setItem(STORAGE_ENCOURAGEMENTS, JSON.stringify(current));
+    renderCommunity();
+    toast('You joined them in prayer.');
   }));
+}
+
+function renderFocuses() {
+  const activeId = state.selectedFocus?.id;
+  $('focusList').innerHTML = prayerFocuses.map(f => `<article class="focus-card${f.id === activeId ? ' active' : ''}">
+    <div class="focus-copy"><strong>${escapeHtml(f.title)}</strong><p>${escapeHtml(f.prompt)}</p></div>
+    <span class="focus-count">${f.walkers} praying</span>
+    <button class="focus-btn" type="button" data-focus="${f.id}">${f.id === activeId ? '✓ Taking this focus' : 'Take this into my next walk'}</button>
+  </article>`).join('');
+
+  document.querySelectorAll('[data-focus]').forEach(btn => btn.addEventListener('click', () => {
+    const focus = prayerFocuses.find(f => f.id === btn.dataset.focus);
+    if (!focus) return;
+    state.selectedFocus = focus;
+    localStorage.setItem(STORAGE_FOCUS, focus.id);
+    renderFocuses();
+    renderSelectedFocus();
+    toast(`${focus.title} added to your next prayer walk.`);
+  }));
+}
+
+function getSelectedFocus() {
+  const id = localStorage.getItem(STORAGE_FOCUS);
+  return prayerFocuses.find(f => f.id === id) || null;
+}
+
+function renderSelectedFocus() {
+  const focus = state.selectedFocus;
+  const home = $('selectedFocusHome');
+  const active = $('activeFocusLabel');
+  const finish = $('finishFocus');
+
+  if (!focus) {
+    home?.classList.add('hidden');
+    active?.classList.add('hidden');
+    finish?.classList.add('hidden');
+    return;
+  }
+
+  if (home) {
+    home.innerHTML = `<strong>Community prayer focus</strong>${escapeHtml(focus.title)} · ${escapeHtml(focus.prompt)}`;
+    home.classList.remove('hidden');
+  }
+  if (active) {
+    active.textContent = `Prayer focus: ${focus.title}`;
+    active.classList.remove('hidden');
+  }
+  if (finish) {
+    finish.textContent = `You took the community focus “${focus.title}” into this walk.`;
+    finish.classList.remove('hidden');
+  }
+}
+
+function ensureCoverageMap() {
+  if (state.coverageMap) return;
+  state.coverageMap = L.map('coverageMap', { zoomControl: false, scrollWheelZoom: false }).setView([51.5074, -0.1657], 15);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(state.coverageMap);
+  state.coverageLayer = L.layerGroup().addTo(state.coverageMap);
+}
+
+function renderCoverageMap(walks = getWalks()) {
+  ensureCoverageMap();
+  state.coverageLayer.clearLayers();
+  const routed = walks.filter(w => Array.isArray(w.route) && w.route.length > 1);
+  $('coverageEmpty').classList.toggle('hidden', routed.length > 0);
+  $('coverageNote').textContent = routed.length ? `${routed.length} saved route${routed.length === 1 ? '' : 's'}` : 'Your saved routes';
+
+  if (!routed.length) {
+    state.coverageMap.setView([51.5074, -0.1657], 14);
+    setTimeout(() => state.coverageMap.invalidateSize(), 50);
+    return;
+  }
+
+  const bounds = [];
+  routed.slice().reverse().forEach((w, index) => {
+    const isLatest = index === routed.length - 1;
+    L.polyline(w.route, {
+      color: '#315c45',
+      weight: isLatest ? 6 : 4,
+      opacity: isLatest ? .9 : .33,
+      lineCap: 'round'
+    }).addTo(state.coverageLayer);
+    w.route.forEach(pt => bounds.push(pt));
+  });
+  state.coverageMap.fitBounds(bounds, { padding: [24,24], maxZoom: 16 });
+  setTimeout(() => state.coverageMap.invalidateSize(), 50);
+}
+
+function ensureCommunityMap() {
+  if (state.communityMap) return;
+  state.communityMap = L.map('communityMap', { zoomControl: false, scrollWheelZoom: false }).setView([51.5082, -0.1638], 15);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(state.communityMap);
+  state.communityLayer = L.layerGroup().addTo(state.communityMap);
+}
+
+function renderCommunityMap() {
+  ensureCommunityMap();
+  state.communityLayer.clearLayers();
+  communityZones.forEach(zone => {
+    L.circle(zone.centre, {
+      radius: zone.radius,
+      stroke: false,
+      fillColor: '#315c45',
+      fillOpacity: zone.weight
+    }).addTo(state.communityLayer);
+  });
+  communityPrayerPoints.forEach(point => {
+    const marker = L.circleMarker(point.at, {
+      radius: 8,
+      color: '#fff',
+      weight: 3,
+      fillColor: '#315c45',
+      fillOpacity: 1
+    }).addTo(state.communityLayer);
+    marker.bindPopup(`<strong>${escapeHtml(point.title)}</strong><br>${escapeHtml(point.text)}`);
+  });
+  setTimeout(() => state.communityMap.invalidateSize(), 50);
+}
+
+function getEncouragements() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_ENCOURAGEMENTS) || '{}'); } catch { return {}; }
 }
 
 function formatDistance(m) {
@@ -443,6 +617,9 @@ function resetPrototype() {
   stopTracking();
   localStorage.removeItem(STORAGE_WALKS);
   localStorage.removeItem(STORAGE_POSTS);
+  localStorage.removeItem(STORAGE_FOCUS);
+  localStorage.removeItem(STORAGE_ENCOURAGEMENTS);
+  state.selectedFocus = null;
   resetWalkState();
   renderAll();
   showView('homeView');
