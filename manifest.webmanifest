@@ -1,0 +1,9 @@
+{
+  "name": "PrayerWalk Prototype",
+  "short_name": "PrayerWalk",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e8",
+  "theme_color": "#315c45",
+  "description": "Walk. Pray. Notice. A prayer-walking prototype."
+}
