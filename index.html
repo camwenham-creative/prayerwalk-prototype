@@ -21,7 +21,7 @@
           <div class="brand-sub">Walk. Pray. Notice.</div>
         </div>
       </div>
-      <button id="resetBtn" class="icon-btn" type="button" aria-label="Reset prototype" title="Reset prototype">↻</button>
+      <button id="accountBtn" class="account-btn" type="button">Sign in</button>
     </header>
 
     <main>
@@ -33,7 +33,7 @@
           <button id="startWalkBtn" class="primary-btn large" type="button">Start Prayer Walk</button>
           <button id="demoWalkBtn" class="secondary-btn" type="button">Try a simulated walk</button>
           <div id="selectedFocusHome" class="selected-focus hidden"></div>
-          <p class="microcopy">Location is only used after you start a walk.</p>
+          <p id="homeAuthNote" class="microcopy">Create an account to save walks across devices and join the community.</p>
         </div>
 
         <section class="section-block coverage-block">
@@ -158,9 +158,9 @@
 
       <section id="profileView" class="view">
         <div class="profile-card">
-          <div class="avatar">C</div>
-          <h1>Your PrayerWalk</h1>
-          <p class="profile-sub">A simple record of time spent walking and praying.</p>
+          <div id="profileAvatar" class="avatar">P</div>
+          <h1 id="profileName">Your PrayerWalk</h1>
+          <p id="profileSub" class="profile-sub">Sign in to keep a private record of your walks across devices.</p>
           <div class="profile-stats">
             <div><strong id="profileWalks">0</strong><span>Walks</span></div>
             <div><strong id="profileDistance">0.0 km</strong><span>Distance</span></div>
@@ -181,9 +181,44 @@
     </nav>
   </div>
 
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card">
+      <button id="authCloseBtn" class="modal-close" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">PRAYERWALK COMMUNITY</p>
+      <h2 id="authTitle">Join PrayerWalk</h2>
+      <p id="authIntro" class="modal-copy">Create an account so your walks are private to you, while the reflections you choose to share can encourage the wider community.</p>
+      <div id="signedOutAuth">
+        <div class="auth-tabs">
+          <button id="signupTab" class="auth-tab active" type="button">Create account</button>
+          <button id="signinTab" class="auth-tab" type="button">Sign in</button>
+        </div>
+        <form id="authForm" class="auth-form">
+          <div id="displayNameField">
+            <label for="authDisplayName">Display name</label>
+            <input id="authDisplayName" autocomplete="name" maxlength="60" placeholder="e.g. Cameron" />
+          </div>
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com" />
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters" />
+          <button id="authSubmitBtn" class="primary-btn large" type="submit">Create account</button>
+          <p id="authMessage" class="auth-message"></p>
+        </form>
+      </div>
+      <div id="signedInAuth" class="hidden">
+        <div class="account-summary">
+          <div id="accountAvatar" class="feed-avatar">P</div>
+          <div><strong id="accountName">Prayer Walker</strong><div id="accountEmail" class="feed-meta"></div></div>
+        </div>
+        <p class="privacy-note">Your exact GPS routes are private to your account. Only reflections you explicitly share are shown to the community.</p>
+        <button id="signOutBtn" class="secondary-btn" type="button">Sign out</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

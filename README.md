@@ -1,42 +1,29 @@
-# PrayerWalk Prototype
+# PrayerWalk V3 — multi-user community beta
 
-A lightweight mobile-first prayer-walking prototype. V2 adds map-first prayer coverage and richer community interactions.
+PrayerWalk V3 connects the existing mobile-first prayer walking prototype to Supabase.
 
-## What works
+## What V3 adds
+- Email/password accounts with persistent sessions
+- Private cloud-saved GPS routes per user
+- Cross-device personal walk history
+- Real community reflections shared only when a walker chooses to share
+- Shared “Prayed with you” encouragements
+- Shared prayer focuses
+- Privacy-preserving community coverage and community stats
+- Exact routes remain owner-only via Supabase Row Level Security
 
-- Real browser GPS using `navigator.geolocation.watchPosition()`
-- Simulated demo route for desktop/testing
-- Live OpenStreetMap map using Leaflet
-- Route polyline, elapsed time and distance
-- Pause/resume and finish flow
-- Prayer/reflection capture
-- Private saves in browser `localStorage`
-- Privacy-safe mock community feed (shared posts never include the raw route)
-- Basic installable PWA shell
+## Privacy design
+- Raw route lives only in `walks` and is readable only by its owner
+- Community posts contain no route geometry
+- Community coverage rounds GPS contributions to broad cells and suppresses public cells until at least 3 distinct users have contributed
+- Demo walks do not contribute to community coverage
 
-## Prototype limitations
+## One Supabase dashboard setting still required
+For email confirmation links, configure the hosted Supabase project's Auth URL settings so this URL is allowed:
 
-- Real GPS requires HTTPS (or localhost)
-- Browser GPS is not reliable once a phone locks or aggressively backgrounds the tab; a production version should be native or wrapped with native background-location support
-- No real accounts or cross-device database yet
-- OpenStreetMap's public tiles are fine for modest prototype use but production traffic should use an appropriate hosted tile provider or Google Maps/Mapbox
+`https://camwenham-creative.github.io/prayerwalk-prototype/`
 
-## Run locally
+Set it as the Site URL and/or an allowed Redirect URL in Supabase Auth > URL Configuration.
 
-```bash
-python3 -m http.server 8080
-```
-
-Then open `http://localhost:8080`.
-
-For real GPS on a phone, deploy the folder to an HTTPS host such as Vercel, Netlify or GitHub Pages.
-
-
-## V2 additions
-
-- Home screen prayer-coverage map showing the user's own saved routes
-- Privacy-safe community coverage demo map (aggregate zones, not individual routes)
-- Community prayer focus cards that can be carried into the next walk
-- Prayer focus displayed during and after a walk
-- Persistent “Prayed with you” interactions in the local prototype
-- Community summary metrics and prayer-point markers
+## Deployment
+Replace the existing GitHub Pages files with this folder's contents and commit to `main`.
